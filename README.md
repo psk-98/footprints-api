@@ -16,14 +16,16 @@ have [Docker](https://www.docker.com/) and
 
 Then run the following in your terminal(development) 
 - cp .docker/app/Dockerfile.dev Dockerfile
--  cp .docker/app/docker-compose.dev.yml docker-compose.yml
-- cp .env.examlpe.dev env #fill in the your keys
+- cp .docker/app/docker-compose.dev.yml docker-compose.yml
+- cp .env.examlpe.dev .env #fill in the your keys
 - docker-compose up --build
-- docker-compose exec web bin/bash - python manage.py migrate.py #will add seeding at some point
+- docker-compose exec app bash 
+- python manage.py migrate.py #will add seeding at some point
+- python manage.py collectstatic #staticfile like css etc
 
 Once the above is done, you should see the app on http://localhost:8000/
 
 Please note that this is a mock store api, to see the front-end code go [here](https://github.com/psk-98/footprints) and to see it [live](https://footprints-lake.vercel.app)
 
 Thank you for visiting my online backend! I hope you find it useful in building
-your own project with similar stack.
+your own project with a similar stack.
