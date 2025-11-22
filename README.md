@@ -14,16 +14,19 @@ To get started, make sure you have a [Stripe](https://stripe.com/) and
 have [Docker](https://www.docker.com/) and
 [Docker Compose](https://docs.docker.com/compose/) installed on your machine.
 
-Then run the following in your terminal(development) 
+Then run the following in your terminal(development)
+
 - cp .docker/app/Dockerfile.dev Dockerfile
 - cp .docker/app/docker-compose.dev.yml docker-compose.yml
 - cp .env.examlpe.dev .env #fill in the your keys
 - docker-compose up --build
-- docker-compose exec app bash 
+- docker-compose exec app bash
 - python manage.py migrate.py #will add seeding at some point
 - python manage.py collectstatic #staticfile like css etc
+- python manage.py createsuperuser #so you can access admin panel
 
-Once the above is done, you should see the app on http://localhost:8000/
+
+Once the above is done, you should see the app on [http://localhost:8000](http://localhost:8000/)
 
 Please note that this is a mock store api, to see the front-end code go [here](https://github.com/psk-98/footprints) and to see it [live](https://footprints-lake.vercel.app)
 
