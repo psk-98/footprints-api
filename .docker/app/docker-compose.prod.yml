@@ -22,6 +22,8 @@ services:
     depends_on:
       - db
   db:
+    networks:
+      - footprints
     image: postgres:13
     container_name: footprints-db
     ports:
@@ -43,7 +45,7 @@ services:
     networks:
       - footprints
     volumes:
-      - ./.docker/nginx:/etc/nginx/conf.d
+      - ./.docker/nginx/prod:/etc/nginx/conf.d
       - .:/home/app/web/staticfiles
     depends_on:
       - app

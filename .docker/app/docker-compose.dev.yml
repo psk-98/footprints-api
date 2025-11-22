@@ -31,7 +31,7 @@ services:
     networks:
       - footprints
     volumes:
-      - ./.docker/nginx:/etc/nginx/conf.d
+      - ./.docker/nginx/prod:/etc/nginx/conf.d
       - .:/usr/src/app
 
   db:
