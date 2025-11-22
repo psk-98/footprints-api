@@ -1,31 +1,52 @@
+networks:
+  footprints:
+    driver: bridge
+
 services:
-  web:
+  app:
     build:
+      args:
+        user: footprints
+        uid: 1000
       context: .
-      dockerfile: Dockerfile.prod
+      dockerfile: .docker/app/Dockerfile.prod
+    networks:
+      - footprints
     command: gunicorn store.wsgi:application --bind 0.0.0.0:8000
+    restart: unless-stopped
+    working_dir: /home/app/web/staticfiles
     volumes:
-      - static_volume:/home/app/web/staticfiles
-    expose:
-      - 8000
+      - .:/home/app/web/staticfiles
     env_file:
-      - .env.prod
+      - .env
     depends_on:
       - db
   db:
-    image: postgres:15
+    image: postgres:13
+    container_name: footprints-db
+    ports:
+      - "6543:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     env_file:
-      - .env.prod.database
-  nginx:
-    build: ./nginx
-    volumes:
-      - static_volume:/home/app/web/staticfiles
+      - .env
+    environment:
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+      - POSTGRES_DB=${DATABASE_NAME}
+  web:
+    image: nginx
+    container_name: footprint-web
+    restart: unless-stopped
     ports:
       - 1337:80
+    networks:
+      - footprints
+    volumes:
+      - ./.docker/nginx:/etc/nginx/conf.d
+      - .:/home/app/web/staticfiles
     depends_on:
-      - web
+      - app
 
 volumes:
   postgres_data:
