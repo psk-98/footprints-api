@@ -1,18 +1,18 @@
-import random, string
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status, generics
-from rest_framework.decorators import api_view
+import random
+import string
 
+import stripe
+from django.conf import settings
 from django.contrib.auth.models import User
+from rest_framework import generics, status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .serializers import AddressSerializer, OrderSerializer
-
-from .models import Order, OrderItem, Address, Payment
 from product.models import Product, ProductStock
 
-from django.conf import settings
-import stripe
+from .models import Address, Order, OrderItem, Payment
+from .serializers import AddressSerializer, OrderSerializer
 
 stripe.api_key = settings.STRIPE_KEY
 
@@ -26,7 +26,7 @@ class OrderView(APIView):
         orders = Order.objects.all()
         serializer = OrderSerializer(orders, many=True)
 
-        return Response(serializer.data) 
+        return Response(serializer.data)
 
     def post(self, request):
         print(request.user)
@@ -58,11 +58,11 @@ class OrderView(APIView):
                                             country=country,
                                             default=True,
                                             address_type="S")
-        
+
         address.save()
 
 
-        
+
             #address.save()
             #print(address)
             #queryset = []
@@ -77,7 +77,7 @@ class OrderView(APIView):
             product = Product.objects.get(id=product)
 
             if(ProductStock.objects.get(product=product, size=size)):
-                
+
                 stock = ProductStock.objects.get(product=product, size=size)
                 stock.amount_in_stock -= quantity
                 stock.save()
@@ -110,7 +110,7 @@ class OrderView(APIView):
 
         payment = Payment.objects.create(stripe_charge_id=payment_method_id,
                                           amount=order_amount)
-        
+
         if(len(User.objects.filter(id = request.user.id)) != 0 ):
             payment.save(user=request.user)
         else:
@@ -118,7 +118,7 @@ class OrderView(APIView):
 
 
         serializer = OrderSerializer(order)
-    
+
         return Response(serializer.data)
 
 class AddressView(generics.CreateAPIView):
@@ -127,9 +127,9 @@ class AddressView(generics.CreateAPIView):
 
 @api_view(['POST'])
 def test_payment(request):
-    
+
     test_payment_intent = stripe.PaymentIntent.create(
-    amount=1000, currency='pln', 
+    amount=1000, currency='pln',
     payment_method_types=['card'],
     receipt_email='test@example.com')
     return Response(status=status.HTTP_200_OK, data=test_payment_intent)
@@ -159,7 +159,7 @@ def save_stripe_info(request):
         confirm=True
     )
 
-    return Response(status=status.HTTP_200_OK, 
+    return Response(status=status.HTTP_200_OK,
             data={'message': 'Success', 'data': {
             'customer_id': customer.id, 'extra_msg': extra_msg}
         })

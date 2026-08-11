@@ -1,12 +1,13 @@
 from rest_framework import serializers
 
-from .models import Address, Order, OrderItem
-
 from accounts.serializers import UserSerializer
 from product.serializers import ProductSerializer
 
+from .models import Address, Order, OrderItem
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
-    
+
     item = ProductSerializer()
 
     class Meta:
@@ -26,7 +27,7 @@ class AddressSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class OrderSerializer(serializers.ModelSerializer):
-    
+
     order_items = OrderItemSerializer(many=True)
     user = UserSerializer()
 

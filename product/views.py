@@ -1,18 +1,13 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status, generics
-from rest_framework.decorators import api_view
-
-from order import serializers
-
-from .pagination import CustomPagination
-
 from django.db.models import Q
-
-from django.http import Http404
+from rest_framework import generics, status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Product, ProductImage, ProductStock
+from .pagination import CustomPagination
 from .serializers import ProductImageSerializer, ProductSerializer, StockSerializer
+
 
 class ProductsView(APIView, CustomPagination):
     serializer_class = ProductSerializer
@@ -29,7 +24,6 @@ class ProductsView(APIView, CustomPagination):
             print(category)
             products = products.filter(category=category)
 
-        
         if request.query_params.get('filterToPrice'):
             toPrice = request.query_params.get('filterToPrice')
             products = products.filter(price__lte=toPrice)
@@ -49,21 +43,16 @@ class ProductsView(APIView, CustomPagination):
         serializer = ProductSerializer(results, many=True)
 
         return self.get_paginated_response(serializer.data)
-    
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-    
 
 class ProductView(APIView):
-    
+
     def get(self, request):
-        try: 
+        try:
             product = Product.objects.get(slug=request.query_params.get('slug'))
             serializer = ProductSerializer(product)
             return Response(serializer.data)
         except Product.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
-
 
 class StockView(APIView):
 
@@ -98,16 +87,16 @@ class CreateStock(generics.CreateAPIView):
 
 @api_view(['POST'])
 def upload_stock(request):
-    
+
     for stock in request.data:
         print(stock)
         size = stock['size']
         amount_in_stock = stock['amount_in_stock']
         product = Product.objects.get(id=stock['product'])
-        ProductStock.objects.create(product=product,
+        ProductStock.objects.create(
+                                    product=product,
                                     size=size,
-                                    amount_in_stock=amount_in_stock)
+                                    amount_in_stock=amount_in_stock
+                                    )
 
     Response({"result":"was created" },status=status.HTTP_201_CREATED)
-
-

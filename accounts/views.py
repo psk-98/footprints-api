@@ -1,7 +1,9 @@
-from rest_framework import viewsets, permissions, generics
-from rest_framework.response import Response
 from knox.models import AuthToken
-from .serializers import RegistrationSerializer, UserSerializer, LoginSerializer
+from rest_framework import generics, permissions
+from rest_framework.response import Response
+
+from .serializers import LoginSerializer, RegistrationSerializer, UserSerializer
+
 
 class RegistrationAPI(generics.GenericAPIView):
     serializer_class = RegistrationSerializer
@@ -32,10 +34,8 @@ class LoginAPI(generics.GenericAPIView):
         })
 
 class UserAPI(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, ]
+    permission_classes = [permissions.IsAuthenticated]
     serializer_class = UserSerializer
 
     def get_object(self):
         return self.request.user
-
-    

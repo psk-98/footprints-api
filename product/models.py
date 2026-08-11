@@ -1,12 +1,12 @@
-from django.db import models
 from cloudinary.models import CloudinaryField
+from django.db import models
 
 CATEGORY_CHOICES = (
     ('men', 'Men'),
     ('women', 'Women'),
 )
 
-SIZE_CHOICES = ( 
+SIZE_CHOICES = (
     ('3', 'UK3'),
     ('4', 'UK4'),
     ('5', 'UK5'),
@@ -35,12 +35,11 @@ class Product(models.Model):
     class Meta:
         ordering = ('date_added',)
 
-    
     def __str__(self):
-        return f'{self.id} {self.name}'  
-    
+        return f'{self.id} {self.name}'
+
     def get_absolute_url(self):
-        return f'/{self.category}/{self.slug}/'  
+        return f'/{self.category}/{self.slug}/'
 
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, related_name='product_images', on_delete=models.CASCADE)
@@ -55,8 +54,7 @@ class ProductImage(models.Model):
         return f'{self.id} {self.product.name}'
 
 class ProductStock(models.Model):
-    product = models.ForeignKey(Product, related_name="product_stock", 
-                                on_delete=models.CASCADE, blank=True, null=True)
+    product = models.ForeignKey(Product, related_name="product_stock", on_delete=models.CASCADE, blank=True, null=True)
     size = models.CharField(choices=SIZE_CHOICES, max_length=10)
     amount_in_stock = models.IntegerField()
 
@@ -70,6 +68,3 @@ class ProductStock(models.Model):
 
     def __str__(self):
         return f'x{self.amount_in_stock} {self.product.name} size: {self.size}'
-
-
-

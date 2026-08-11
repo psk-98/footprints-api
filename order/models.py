@@ -1,10 +1,11 @@
 from email.policy import default
+
 from django.conf import settings
 from django.db import models
 
 from product.models import Product
 
-SIZE_CHOICES = ( 
+SIZE_CHOICES = (
     ('3', 'UK3'),
     ('4', 'UK4'),
     ('5', 'UK5'),
@@ -54,7 +55,7 @@ class Payment(models.Model):
         return self.stripe_charge_id
 
 class Order(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='my_orders', 
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='my_orders',
                                 on_delete=models.CASCADE, blank=True, null=True)
     ref_code = models.CharField(max_length=20, blank=True, null=True)
     shipping_address = models.ForeignKey('Address', related_name='shipping_address', on_delete=models.SET_NULL
@@ -70,7 +71,7 @@ class Order(models.Model):
     payment = models.ForeignKey(
         'Payment', on_delete=models.SET_NULL, blank=True, null=True)
 
-    def __str__(self): 
+    def __str__(self):
         return self.ref_code
 
     def get_total(self):
@@ -79,16 +80,13 @@ class Order(models.Model):
             total += order_item.get_final_price()
         if self.coupon:
             total -= self.coupon.amount
-        return total  
+        return total
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, related_name='order_items', on_delete=models.CASCADE)
     item = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.IntegerField(default=1)
     size = models.CharField(choices=SIZE_CHOICES, max_length=20, blank=True, null=True)
-
-    def __str__(self):
-        return f"{self.quantity} of {self.item.name}"
 
     def __str__(self):
         return f"{self.quantity} of {self.item.name}"
@@ -108,15 +106,14 @@ class OrderItem(models.Model):
         return self.get_total_item_price()
 
 class Address(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='addresses',
-                             on_delete=models.CASCADE, null=True, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='addresses',on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100, blank=True, null=True)
-    email = models.CharField(max_length=100, blank=True, null=True)                             
+    email = models.CharField(max_length=100, blank=True, null=True)
     address = models.CharField(max_length=100)
     postal = models.CharField(max_length=100)
     city = models.CharField(max_length=100)
     country = models.CharField(max_length=100)
-    guest = models.BooleanField(default=False)                 
+    guest = models.BooleanField(default=False)
     address_type = models.CharField(max_length=1, choices=ADDRESS_CHOICES)
     default = models.BooleanField(default=True)
 
